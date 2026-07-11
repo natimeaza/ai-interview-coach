@@ -33,69 +33,73 @@ export default function NewInterviewPage() {
       if (data.success) {
         router.push(`/interview/${data.interviewId}`);
       } else {
-        alert('Failed to create interview: ' + data.error);
+        alert('Failed: ' + (data.error || 'Please try again'));
       }
     } catch (error) {
       console.error(error);
-      alert('Something went wrong');
+      alert('Something went wrong. Please try again.');
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-950 flex items-center justify-center p-4">
-      <div className="max-w-lg w-full bg-white dark:bg-gray-900 rounded-3xl shadow-2xl p-10">
-        <h1 className="text-4xl font-bold text-center mb-8">AI Interview Coach</h1>
-        <p className="text-center text-gray-600 dark:text-gray-400 mb-10">
-          Practice with AI • Get instant feedback
-        </p>
+    <div className="min-h-screen bg-zinc-950 text-white flex items-center justify-center p-6">
+      <div className="max-w-lg w-full">
+        <div className="text-center mb-12">
+          <h1 className="text-5xl font-bold tracking-tight mb-4">Start Mock Interview</h1>
+          <p className="text-zinc-400 text-lg">Practice for top tech companies with AI feedback</p>
+        </div>
 
-        <form onSubmit={handleSubmit} className="space-y-6">
+        <form onSubmit={handleSubmit} className="bg-zinc-900 border border-zinc-800 rounded-3xl p-10 space-y-8">
           <div>
-            <label className="block text-sm font-medium mb-2">Job Title</label>
+            <label className="block text-sm text-zinc-400 mb-3">Job Title</label>
             <input
               type="text"
               value={jobTitle}
               onChange={(e) => setJobTitle(e.target.value)}
-              className="w-full px-5 py-4 rounded-2xl border border-gray-300 dark:border-gray-700 focus:outline-none focus:ring-2 focus:ring-blue-500"
-              placeholder="Software Engineer"
+              className="w-full bg-zinc-950 border border-zinc-700 focus:border-blue-500 rounded-2xl px-6 py-5 text-lg outline-none"
+              placeholder="Software Engineer, Product Manager..."
               required
             />
           </div>
 
           <div>
-            <label className="block text-sm font-medium mb-2">Company (Optional)</label>
+            <label className="block text-sm text-zinc-400 mb-3">Company (Optional)</label>
             <input
               type="text"
               value={company}
               onChange={(e) => setCompany(e.target.value)}
-              className="w-full px-5 py-4 rounded-2xl border border-gray-300 dark:border-gray-700 focus:outline-none focus:ring-2 focus:ring-blue-500"
-              placeholder="Google, Microsoft..."
+              className="w-full bg-zinc-950 border border-zinc-700 focus:border-blue-500 rounded-2xl px-6 py-5 text-lg outline-none"
+              placeholder="Google, Microsoft, Amazon..."
             />
           </div>
 
           <div>
-            <label className="block text-sm font-medium mb-2">Experience Level</label>
+            <label className="block text-sm text-zinc-400 mb-3">Experience Level</label>
             <select
               value={level}
               onChange={(e) => setLevel(e.target.value)}
-              className="w-full px-5 py-4 rounded-2xl border border-gray-300 dark:border-gray-700 focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="w-full bg-zinc-950 border border-zinc-700 focus:border-blue-500 rounded-2xl px-6 py-5 text-lg outline-none"
             >
-              <option value="junior">Junior</option>
-              <option value="mid">Mid-Level</option>
-              <option value="senior">Senior</option>
+              <option value="junior">Junior Level</option>
+              <option value="mid">Mid Level</option>
+              <option value="senior">Senior Level</option>
             </select>
           </div>
 
           <button
             type="submit"
-            disabled={loading}
-            className="w-full bg-blue-600 hover:bg-blue-700 disabled:bg-gray-400 text-white py-4 rounded-2xl font-semibold text-lg transition"
+            disabled={loading || !jobTitle.trim()}
+            className="w-full bg-white text-black hover:bg-zinc-200 disabled:bg-zinc-700 disabled:text-zinc-400 py-5 rounded-2xl font-semibold text-xl transition"
           >
-            {loading ? "Creating Interview..." : "Start Mock Interview"}
+            {loading ? "Preparing Interview..." : "Start Interview Session"}
           </button>
         </form>
+
+        <p className="text-center text-zinc-500 text-sm mt-8">
+          AI will generate realistic questions used by top companies
+        </p>
       </div>
     </div>
   );
