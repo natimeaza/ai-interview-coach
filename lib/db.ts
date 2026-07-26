@@ -227,6 +227,21 @@ export async function getQuestionsByInterview(interviewId: number): Promise<Ques
     .filter((q) => q.interview_id === interviewId)
     .sort((a, b) => a.order_number - b.order_number);
 }
+export async function getAllInterviews() {
+  const mode = await resolveBackend();
+
+  if (mode === 'postgres') {
+    const res = await pgQuery(
+      `SELECT * FROM interviews ORDER BY created_at DESC`
+    );
+    return res.rows;
+  }
+
+  const store = readFileStore();
+  return store.interviews.sort(
+    (a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
+  );
+}
 
 export async function saveAnswer(
   interviewId: number,
@@ -314,6 +329,7 @@ export async function getInterview(interviewId: number): Promise<InterviewRow | 
   const store = readFileStore();
   return store.interviews.find((i) => i.id === interviewId) || null;
 }
+
 
 export default {
   createInterview,

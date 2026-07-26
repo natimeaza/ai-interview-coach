@@ -1,20 +1,27 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { createInterview, addQuestions } from '@/lib/db';
+import { createInterview, addQuestions, getAllInterviews } from '@/lib/db';
 import { generateQuestions } from '@/lib/ai';
 
 export const runtime = 'nodejs';
 export const maxDuration = 60;
 
+// GET → used by Dashboard
+export async function GET() {
+  try {
+    const interviews = await getAllInterviews();
+    return NextResponse.json({ interviews });
+  } catch (error: any) {
+    console.error('GET /api/interviews error:', error);
+    return NextResponse.json({ interviews: [] });
+  }
+}
+
+// POST → create new interview
 export async function POST(request: NextRequest) {
   console.log('🚀 API CALL RECEIVED: POST /api/interviews');
 
   try {
     const body = await request.json();
-    console.log('Body received:', {
-      jobTitle: body?.jobTitle,
-      company: body?.company,
-      experienceLevel: body?.experienceLevel,
-    });
 
     const {
       userId = 'test-user',
@@ -26,7 +33,7 @@ export async function POST(request: NextRequest) {
     if (!jobTitle || typeof jobTitle !== 'string' || !jobTitle.trim()) {
       return NextResponse.json(
         { success: false, error: 'Job title required' },
-      { status: 400 }
+        { status: 400 }
       );
     }
 
@@ -36,7 +43,7 @@ export async function POST(request: NextRequest) {
 
     console.log('Creating interview...');
     const interview = await createInterview(
-      String(userId || 'test-user'),
+      String(userId),
       jobTitle.trim(),
       String(company || ''),
       level
@@ -50,13 +57,6 @@ export async function POST(request: NextRequest) {
       level
     );
     console.log('✅ Generated', aiQuestions.length, 'questions');
-
-    if (!aiQuestions.length) {
-      return NextResponse.json(
-        { success: false, error: 'Failed to generate interview questions' },
-        { status: 500 }
-      );
-    }
 
     await addQuestions(interview.id, aiQuestions);
     console.log('✅ Questions saved');

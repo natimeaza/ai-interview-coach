@@ -8,18 +8,13 @@ export default function NewInterviewPage() {
   const [company, setCompany] = useState('');
   const [level, setLevel] = useState('mid');
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
   const router = useRouter();
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!jobTitle.trim() || loading) return;
+    if (!jobTitle.trim()) return;
 
     setLoading(true);
-    setError(null);
-
-    const controller = new AbortController();
-    const timeoutId = window.setTimeout(() => controller.abort(), 55000);
 
     try {
       const res = await fetch('/api/interviews', {
@@ -27,87 +22,70 @@ export default function NewInterviewPage() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           userId: 'test-user',
-          jobTitle: jobTitle.trim(),
-          company: company.trim(),
+          jobTitle,
+          company,
           experienceLevel: level,
         }),
-        signal: controller.signal,
       });
 
-      let data: { success?: boolean; interviewId?: number; error?: string } = {};
-      try {
-        data = await res.json();
-      } catch {
-        throw new Error(`Server returned an invalid response (${res.status})`);
-      }
+      const data = await res.json();
 
-      console.log('API Response:', data);
-
-      if (res.ok && data.success && data.interviewId) {
+      if (data.success) {
         router.push(`/interview/${data.interviewId}`);
-        return;
-      }
-
-      setError(data.error || `Unable to create interview (status ${res.status})`);
-    } catch (err: any) {
-      console.error('Fetch failed:', err);
-      if (err?.name === 'AbortError') {
-        setError('Request timed out while preparing the interview. Please try again.');
       } else {
-        setError(err?.message || 'Connection error. Check the browser console and server logs.');
+        alert('Failed: ' + (data.error || 'Please try again'));
       }
+    } catch (error) {
+      console.error(error);
+      alert('Something went wrong. Please try again.');
     } finally {
-      window.clearTimeout(timeoutId);
       setLoading(false);
     }
   };
 
   return (
-    <div className="min-h-screen bg-zinc-950 text-white flex items-center justify-center p-6">
-      <div className="max-w-lg w-full">
-        <div className="text-center mb-12">
-          <h1 className="text-5xl font-bold tracking-tight mb-4">Start Mock Interview</h1>
-          <p className="text-zinc-400 text-lg">
-            Practice for top tech companies with AI feedback
+    <div className="min-h-screen bg-zinc-950 text-white flex items-center justify-center px-6 py-16">
+      <div className="w-full max-w-lg">
+        <div className="text-center mb-10">
+          <h1 className="text-4xl font-bold mb-3">Start Mock Interview</h1>
+          <p className="text-zinc-400">
+            Practice for top companies with realistic AI-generated questions
           </p>
         </div>
 
         <form
           onSubmit={handleSubmit}
-          className="bg-zinc-900 border border-zinc-800 rounded-3xl p-10 space-y-8"
+          className="bg-zinc-900 border border-zinc-800 rounded-3xl p-8 space-y-6"
         >
           <div>
-            <label className="block text-sm text-zinc-400 mb-3">Job Title</label>
+            <label className="block text-sm text-zinc-400 mb-2">Job Title</label>
             <input
               type="text"
               value={jobTitle}
               onChange={(e) => setJobTitle(e.target.value)}
-              className="w-full bg-zinc-950 border border-zinc-700 focus:border-blue-500 rounded-2xl px-6 py-5 text-lg outline-none"
+              className="w-full bg-zinc-950 border border-zinc-700 focus:border-blue-500 rounded-2xl px-5 py-4 text-lg outline-none transition"
               placeholder="Software Engineer, Product Manager..."
               required
-              disabled={loading}
             />
           </div>
 
           <div>
-            <label className="block text-sm text-zinc-400 mb-3">Company (Optional)</label>
+            <label className="block text-sm text-zinc-400 mb-2">Company (Optional)</label>
             <input
               type="text"
               value={company}
               onChange={(e) => setCompany(e.target.value)}
-              className="w-full bg-zinc-950 border border-zinc-700 focus:border-blue-500 rounded-2xl px-6 py-5 text-lg outline-none"
+              className="w-full bg-zinc-950 border border-zinc-700 focus:border-blue-500 rounded-2xl px-5 py-4 text-lg outline-none transition"
               placeholder="Google, Microsoft, Amazon..."
-              disabled={loading}
             />
           </div>
 
           <div>
-            <label className="block text-sm text-zinc-400 mb-3">Experience Level</label>
+            <label className="block text-sm text-zinc-400 mb-2">Experience Level</label>
             <select
               value={level}
               onChange={(e) => setLevel(e.target.value)}
-              className="w-full bg-zinc-950 border border-zinc-700 focus:border-blue-500 rounded-2xl px-6 py-5 text-lg outline-none"
-              disabled={loading}
+              className="w-full bg-zinc-950 border border-zinc-700 focus:border-blue-500 rounded-2xl px-5 py-4 text-lg outline-none transition"
             >
               <option value="junior">Junior Level</option>
               <option value="mid">Mid Level</option>
@@ -115,16 +93,10 @@ export default function NewInterviewPage() {
             </select>
           </div>
 
-          {error && (
-            <div className="rounded-2xl border border-red-800 bg-red-950/50 px-5 py-4 text-red-300 text-sm">
-              {error}
-            </div>
-          )}
-
           <button
             type="submit"
             disabled={loading || !jobTitle.trim()}
-            className="w-full bg-white text-black hover:bg-zinc-200 disabled:bg-zinc-700 disabled:text-zinc-400 py-5 rounded-2xl font-semibold text-xl transition"
+            className="w-full bg-blue-600 hover:bg-blue-700 disabled:bg-zinc-700 disabled:text-zinc-400 py-4 rounded-2xl font-semibold text-lg transition"
           >
             {loading ? 'Preparing Interview...' : 'Start Interview Session'}
           </button>
