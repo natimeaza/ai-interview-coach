@@ -153,42 +153,52 @@ export default function LiveInterviewPage() {
             </button>
           )}
         </div>
+{/* Feedback Section */}
+{feedback && (
+  <div className="mt-12 bg-zinc-900 border border-zinc-700 rounded-3xl p-10">
+    <div className="flex justify-between items-center mb-8">
+      <h3 className="text-2xl font-bold">AI Feedback</h3>
+      <div className="text-5xl font-bold text-green-500">
+        {feedback.score || 75}
+      </div>
+    </div>
 
-        {/* Feedback */}
-        {feedback && (
-          <div className="mt-12 bg-zinc-900 border border-zinc-700 rounded-3xl p-10">
-            <div className="flex justify-between items-center mb-8">
-              <h3 className="text-2xl font-bold">AI Feedback</h3>
-              <div className="text-5xl font-bold text-green-500">{feedback.score || 75}</div>
-            </div>
+    <div className="grid md:grid-cols-2 gap-8 mb-8">
+      <div>
+        <h4 className="text-green-400 font-semibold mb-3">Strengths</h4>
+        <ul className="space-y-2 text-zinc-300">
+          {(feedback.strengths || []).map((s: string, i: number) => (
+            <li key={i}>• {s}</li>
+          ))}
+        </ul>
+      </div>
+      <div>
+        <h4 className="text-orange-400 font-semibold mb-3">Areas to Improve</h4>
+        <ul className="space-y-2 text-zinc-300">
+          {(feedback.weaknesses || []).map((w: string, i: number) => (
+            <li key={i}>• {w}</li>
+          ))}
+        </ul>
+      </div>
+    </div>
 
-            <div className="grid md:grid-cols-2 gap-8">
-              <div>
-                <h4 className="text-green-400 font-semibold mb-3">Strengths</h4>
-                <ul className="space-y-2 text-zinc-300">
-                  {(feedback.strengths || []).map((s: string, i: number) => (
-                    <li key={i}>• {s}</li>
-                  ))}
-                </ul>
-              </div>
-              <div>
-                <h4 className="text-orange-400 font-semibold mb-3">Areas to Improve</h4>
-                <ul className="space-y-2 text-zinc-300">
-                  {(feedback.weaknesses || []).map((w: string, i: number) => (
-                    <li key={i}>• {w}</li>
-                  ))}
-                </ul>
-              </div>
-            </div>
+    {feedback.suggestions?.length > 0 && (
+      <div className="mb-8">
+        <h4 className="font-semibold mb-2">Suggestions</h4>
+        <p className="text-zinc-400">{feedback.suggestions.join(" • ")}</p>
+      </div>
+    )}
 
-            {feedback.suggestions?.length > 0 && (
-              <div className="mt-8 pt-6 border-t border-zinc-800">
-                <h4 className="font-semibold mb-2">Suggestions</h4>
-                <p className="text-zinc-400">{feedback.suggestions.join(' • ')}</p>
-              </div>
-            )}
-          </div>
-        )}
+    {feedback.betterAnswerExample && (
+      <div className="pt-6 border-t border-zinc-800">
+        <h4 className="font-semibold mb-3 text-blue-400">Strong Example Answer</h4>
+        <p className="text-zinc-300 leading-relaxed bg-zinc-950 p-5 rounded-2xl">
+          {feedback.betterAnswerExample}
+        </p>
+      </div>
+    )}
+  </div>
+)}
       </div>
     </div>
   );

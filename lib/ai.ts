@@ -35,23 +35,32 @@ Return ONLY a valid JSON array like this:
   }
 }
 
-export async function evaluateAnswer(question: string, answer: string, jobTitle: string, company: string) {
-  const prompt = `You are a senior ${jobTitle} interviewer at ${company || "a top tech company"}.
-Evaluate the candidate's answer.
-Return ONLY valid JSON:
+export async function evaluateAnswer(
+  question: string,
+  answer: string,
+  jobTitle: string,
+  company: string
+) {
+  const prompt = `You are a senior ${jobTitle} interviewer at ${company || 'a top tech company'}.
+
+Evaluate the candidate's answer carefully and return ONLY valid JSON in this exact format:
+
 {
-  "score": number,
-  "strengths": string[],
-  "weaknesses": string[],
-  "suggestions": string[]
-}`;
+  "score": number (0-100),
+  "strengths": ["point 1", "point 2"],
+  "weaknesses": ["point 1", "point 2"],
+  "suggestions": ["suggestion 1", "suggestion 2"],
+  "betterAnswerExample": "A strong sample answer using the STAR method if possible"
+}
+
+Be strict but constructive. Focus on clarity, structure, relevance, and depth.`;
 
   try {
     const response = await client.chat.completions.create({
-      model: "openai/gpt-4o",
+      model: "openai/gpt-4o", // or whatever model you are using
       messages: [
         { role: "system", content: prompt },
-        { role: "user", content: `Question: ${question}\n\nAnswer: ${answer}` }
+        { role: "user", content: `Question: ${question}\n\nCandidate Answer: ${answer}` }
       ],
       temperature: 0.5,
     });
@@ -62,10 +71,11 @@ Return ONLY valid JSON:
   } catch (error) {
     console.error("Evaluation Error:", error);
     return {
-      score: 70,
-      strengths: ["Good attempt"],
-      weaknesses: ["Could be more specific"],
-      suggestions: ["Use the STAR method"]
+      score: 72,
+      strengths: ["You attempted to answer the question"],
+      weaknesses: ["Could be more structured and specific"],
+      suggestions: ["Use the STAR method (Situation, Task, Action, Result)", "Add concrete examples"],
+      betterAnswerExample: "A strong answer would clearly describe the situation, your specific actions, and the measurable result."
     };
   }
 }

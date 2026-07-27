@@ -227,6 +227,29 @@ export async function getQuestionsByInterview(interviewId: number): Promise<Ques
     .filter((q) => q.interview_id === interviewId)
     .sort((a, b) => a.order_number - b.order_number);
 }
+export async function getInterviewStats(interviewId: number) {
+  const mode = await resolveBackend();
+
+  if (mode === 'postgres') {
+    // For now we return basic info (we can improve later)
+    const questions = await getQuestionsByInterview(interviewId);
+    return {
+      totalQuestions: questions.length,
+      answered: 0, // we can improve this later
+      averageScore: null,
+    };
+  }
+
+  const store = readFileStore();
+  const questions = store.questions.filter(q => q.interview_id === interviewId);
+  const answers = store.answers.filter(a => a.interview_id === interviewId);
+
+  return {
+    totalQuestions: questions.length,
+    answered: answers.length,
+    averageScore: null, // will be improved when we save scores
+  };
+}
 export async function getAllInterviews() {
   const mode = await resolveBackend();
 
